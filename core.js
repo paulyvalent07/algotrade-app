@@ -165,7 +165,7 @@
     try { state.calib = JSON.parse(await ghRaw('data/calibration.json', state.settings.dataBranch)); } catch (e) { /* pas encore calculé */ }
   }
   async function loadEngine() {
-    for (const [k, f] of [['screen', 'screen.json'], ['backtest', 'backtest.json'], ['shadow', 'shadow.json']]) {
+    for (const [k, f] of [['screen', 'screen.json'], ['backtest', 'backtest.json'], ['shadow', 'shadow.json'], ['events', 'events_live.json'], ['eventStats', 'event_stats.json']]) {
       try { state[k] = JSON.parse(await ghRaw('data/' + f, state.settings.dataBranch)); } catch (e) { /* pas encore calculé */ }
     }
   }
