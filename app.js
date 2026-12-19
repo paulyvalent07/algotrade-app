@@ -8,7 +8,7 @@ const pc = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(d).format(Math.
 const tone = v => v > 0 ? 'up' : v < 0 ? 'dn' : 'mu';
 const day = iso => new Date(iso + (String(iso).length === 10 ? 'T12:00:00' : '')).toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
 const K = () => V.K();
-const PAL = () => document.body.classList.contains('dark') ? ['#55C995', '#E0B357', '#6CA9FF', '#E17C7C', '#A98BFF', '#9AA3A6'] : ['#1F6B45', '#C9A15B', '#6CA9FF', '#C2553A', '#8D7BD1', '#7B7A72'];
+const PAL = () => document.body.classList.contains('dark') ? ['#B8F23C', '#3DDC97', '#5AA8FF', '#FF9F43', '#A98BFF', '#9AA3A6'] : ['#1F6B45', '#C9A15B', '#6CA9FF', '#C2553A', '#8D7BD1', '#7B7A72'];
 const TABS = ['scan', 'pos', 'ana', 'cap'];
 let tab = 'scan', open = new Set(), sheetFn = null, period = '3m';
 const nameOf = o => (N ? N.resolve(o).name : (o.title || o.ticker));
@@ -40,11 +40,11 @@ function ideaHtml(a) {
     : f.gain != null ? `<div class="big ${short ? '' : ''}">${pc(f.gain)}</div><div class="bigsub">${esc(F.signed(f.gainEur, 0))} pour ${esc(a.amount_eur)} € investis</div>` : `<div class="big mid ink">${esc(a.amount_eur)} €</div><div class="bigsub">à investir</div>`;
   const chart = sp ? V.spark(sp, {h: 84, color: short ? K().dn : K().up}) : V.levels({stop: f.stp, entry: f.ref, target: f.tgt, last: S.stockQuotes && S.stockQuotes[a.ticker] ? S.stockQuotes[a.ticker].last : null});
   const conv = Number(a.conviction) || 0;
-  return `<article class="card ${isOpen ? 'open' : ''}" data-id="${esc(a.id)}">
+  return `<article class="card idea ${short ? 'sh' : ''} ${isOpen ? 'open' : ''}" data-id="${esc(a.id)}">
     <span class="badge ${short ? 'dn' : ''}">${short ? '↘ VENDRE À DÉCOUVERT' : '↗ ACHETER'}</span>
     <div class="nm">${esc(nameOf(a))}</div><div class="tk">${esc(a.ticker || '')}${N && N.resolve(a).xtb ? ' · XTB ' + esc(N.resolve(a).xtb) : ''}${sp ? ' · 45 derniers jours' : ''}</div>
     ${big}<div style="margin-top:12px">${chart}</div>
-    <div class="stats"><div><small>Durée</small><b>${esc(ev ? 'jusqu\'à la vente' : (a.horizon || '–'))}</b></div><div><small>Perte max</small><b class="dn">${f.loss != null ? pc(f.loss) : '–'}</b></div><div><small>Montant</small><b>${esc(a.amount_eur)} €</b></div></div>
+    <div class="stats"><div><svg class="ti" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><small>Durée</small><b>${esc(ev ? 'À la vente' : (a.horizon || '–'))}</b></div><div><svg class="ti dn" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M12 9v4M12 16v.1"/></svg><small>Perte max</small><b class="dn">${f.loss != null ? pc(f.loss) : '–'}</b></div><div><svg class="ti" viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg><small>Montant</small><b>${esc(a.amount_eur)} €</b></div></div>
     ${conv ? `<div class="gauge">Confiance<i><b style="width:${Math.min(100, conv * 10)}%"></b></i><span>${conv}/10</span></div>` : ''}
     <div class="row"><button class="btn main" data-take="${esc(a.id)}">J'ai acheté</button><button class="btn ghost" data-more="${esc(a.id)}">${isOpen ? 'Réduire' : 'En savoir plus'}</button></div>
     <div class="more"><div>${a.thesis || a.summary ? `<p class="why">${esc(a.thesis || a.summary)}</p>` : ''}${plan ? `<div class="plan">${plan}</div>` : ''}${a.risk ? `<p class="why"><b>Risque principal.</b> ${esc(a.risk)}</p>` : ''}${src ? `<div class="src">${src}</div>` : ''}

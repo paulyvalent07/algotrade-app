@@ -3,7 +3,8 @@
   'use strict';
   let uid = 0;
   const dark = () => document.body.classList.contains('dark');
-  const K = () => dark() ? {up: '#55C995', dn: '#E17C7C', ink: '#F2F4F3', mut: '#6E7678', soft: 'rgba(255,255,255,.10)', dot: '#0B0F12'} : {up: '#1F6B45', dn: '#C2553A', ink: '#15191A', mut: '#A39F93', soft: '#F0EBE0', dot: '#FFFFFF'};
+  const K = () => dark() ? {up: '#B8F23C', dn: '#FF6A55', ink: '#F2F4F3', mut: '#7C8588', soft: 'rgba(255,255,255,.10)', dot: '#0B0F12'} : {up: '#1F6B45', dn: '#C2553A', ink: '#15191A', mut: '#A39F93', soft: '#F0EBE0', dot: '#FFFFFF'};
+  const glow = (c, r = 5) => dark() && /^#[0-9a-f]{6}$/i.test(c) ? ` style="filter:drop-shadow(0 0 ${r}px ${c}99)"` : '';
   const f1 = n => Math.round(n * 10) / 10;
   /* courbe lissée monotone (Fritsch-Carlson) : jamais de boucle ni de dépassement, même avec des points très inégalement espacés */
   function smooth(P) {
@@ -31,8 +32,8 @@
     const P = ys.map((y, i) => [sx(xs[i]), sy(y)]), line = smooth(P), id = 'g' + (++uid), last = P[P.length - 1];
     const z = o.zero && lo < 0 && hi > 0 ? `<line x1="${pad}" x2="${w - pad}" y1="${f1(sy(0))}" y2="${f1(sy(0))}" stroke="${K().mut}" stroke-width="1" stroke-dasharray="3 4" opacity=".6"/>` : '';
     return `<svg class="sp" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="height:${h}px" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".22"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
-      ${z}${o.area === false ? '' : `<path class="ar" d="${line}L${f1(last[0])} ${h}L${f1(P[0][0])} ${h}Z" fill="url(#${id})"/>`}<path class="ln" pathLength="1" d="${line}" stroke="${color}"/>
-      ${o.dot === false ? '' : `<circle cx="${f1(last[0])}" cy="${f1(last[1])}" r="4.5" fill="${K().dot}" stroke="${color}" stroke-width="2.2"/>`}</svg>`;
+      ${z}${o.area === false ? '' : `<path class="ar" d="${line}L${f1(last[0])} ${h}L${f1(P[0][0])} ${h}Z" fill="url(#${id})"/>`}<path class="ln" pathLength="1" d="${line}" stroke="${color}"${glow(color)}/>
+      ${o.dot === false ? '' : `<circle cx="${f1(last[0])}" cy="${f1(last[1])}" r="4.5" fill="${K().dot}" stroke="${color}" stroke-width="2.2"${glow(color, 6)}/>`}</svg>`;
   }
   /* anneau : parts [{v, color}] */
   function donut(parts, size = 128) {
