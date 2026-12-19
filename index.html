@@ -3,254 +3,142 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#090B0D">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F6F2EA">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Scan">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AlgoTrade">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png" type="image/png">
-<title>Scan</title>
+<title>AlgoTrade</title>
 <style>
-/* Scan v34 : un seul flux d'idées, le verdict d'abord, le reste derrière « En savoir plus ». */
-:root{--bg:#090B0D;--surface:#121619;--card:#171D20;--card2:#1B2225;--line:#252D30;--white:#F2F4F3;--muted:#899397;--soft:#B9C1C1;
---green:#55C995;--green-bg:rgba(85,201,149,.11);--red:#E17C7C;--red-bg:rgba(225,124,124,.11);--ease:cubic-bezier(.2,.8,.2,1)}
+/* v35 · « Éditorial clair » : fond crème, chiffres en serif, cartes blanches, courbes partout où elles servent la décision. */
+:root{--bg:#F6F2EA;--card:#FFFFFF;--soft:#F0EBE0;--line:#E7E0D2;--ink:#15191A;--mut:#7B7A72;--mut2:#A39F93;
+--up:#1F6B45;--up-bg:rgba(31,107,69,.09);--dn:#C2553A;--dn-bg:rgba(194,85,58,.10);--warn:#B7791F;--warn-bg:rgba(183,121,31,.11);
+--serif:ui-serif,"New York","Iowan Old Style","Palatino Linotype",Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
+--ease:cubic-bezier(.2,.8,.2,1);--sh:0 1px 2px rgba(60,45,20,.05),0 10px 30px rgba(60,45,20,.07);--accent:#6CA9FF}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit;cursor:pointer}
-.app{max-width:430px;margin:auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 112px)}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
-.brand{font-size:15px;letter-spacing:3px;font-weight:750}.brand i{color:var(--green);font-style:normal}
-.round{width:40px;height:40px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center}
-.round svg{width:18px;height:18px;stroke:var(--soft);fill:none;stroke-width:1.7}
-h1{font-size:34px;letter-spacing:-1.5px;margin:0 0 6px;font-weight:700}
-.sub{color:var(--muted);font-size:13px;margin:0 0 22px}
-.status{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);margin-bottom:22px}
-.status b{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
-.status.stale b{background:#D9A441;box-shadow:0 0 10px #D9A441}
-.screen{display:none}.screen.on{display:block;animation:in .22s var(--ease) both}
-@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.cards{display:flex;flex-direction:column;gap:14px}
-.idea{background:var(--card);border-radius:24px;padding:20px;animation:in .25s var(--ease) both}
-.idea:first-child{background:linear-gradient(180deg,#1D2528,#171D20);box-shadow:inset 0 0 0 1px rgba(85,201,149,.22)}
-.badge{display:inline-flex;gap:7px;align-items:center;font-size:11px;font-weight:750;letter-spacing:1.1px;padding:8px 11px;border-radius:8px;margin-bottom:16px;color:var(--green);background:var(--green-bg)}
-.badge.sell{color:var(--red);background:var(--red-bg)}
-.name{font-size:23px;font-weight:680;letter-spacing:-.5px}
-.tk{color:var(--muted);font-size:12px;margin-top:4px}
-.gain{display:flex;justify-content:space-between;align-items:flex-end;margin:22px 0 20px}
-.gain .big{font-size:40px;font-weight:720;letter-spacing:-1.8px;line-height:1;color:var(--green)}
-.gain .big.date{font-size:26px;letter-spacing:-.8px;color:var(--white)}
-.gain small{display:block;color:var(--muted);font-size:12px;margin-top:8px;letter-spacing:0;font-weight:400}
-.gain .r{text-align:right;font-size:11px;color:var(--muted)}.gain .r b{display:block;color:var(--white);font-size:15px;margin-top:5px;font-weight:620}
-.risk{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:15px;font-size:12px;color:var(--muted)}
-.risk b{color:var(--red);font-weight:640}
+.app{max-width:430px;margin:auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 118px)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:15px;letter-spacing:.02em}
+.brand img{width:30px;height:30px;border-radius:9px;display:block}
+.round{width:40px;height:40px;border-radius:50%;background:var(--card);box-shadow:var(--sh);border:0;display:grid;place-items:center}
+.round svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.7}
+h1{font-family:var(--serif);font-size:38px;line-height:1.05;letter-spacing:-.8px;margin:0 0 6px;font-weight:600}
+.sub{color:var(--mut);font-size:14px;margin:0 0 20px;line-height:1.5}
+.status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin:-8px 0 18px}
+.status b{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 0 4px var(--up-bg)}
+.screen{display:none}.screen.on{display:block;animation:in .28s var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:26px;box-shadow:var(--sh);padding:20px;margin-bottom:14px}
+.fresh .card{animation:in .45s var(--ease) both}.fresh .card:nth-child(2){animation-delay:.07s}.fresh .card:nth-child(3){animation-delay:.14s}.fresh .card:nth-child(4){animation-delay:.21s}
+.lab{font-size:12px;color:var(--mut);letter-spacing:.02em;margin-bottom:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.09em;padding:7px 11px;border-radius:999px;color:var(--up);background:var(--up-bg)}
+.badge.dn{color:var(--dn);background:var(--dn-bg)}
+.nm{font-family:var(--serif);font-size:25px;font-weight:600;letter-spacing:-.4px;margin-top:14px}
+.tk{color:var(--mut);font-size:12px;margin-top:3px}
+.big{font-family:var(--serif);font-size:56px;line-height:1;letter-spacing:-2px;font-weight:600;color:var(--up);margin-top:14px}
+.big.neg{color:var(--dn)}.big.ink{color:var(--ink)}.big.mid{font-size:40px}
+.bigsub{color:var(--mut);font-size:13px;margin-top:8px}
+svg.sp{display:block;width:100%;overflow:visible}
+.ln{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fresh .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.3s var(--ease) .15s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.fresh .ar{animation:fadein .9s ease .5s both}@keyframes fadein{from{opacity:0}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.stats div{padding:0 6px;border-left:1px solid var(--line)}.stats div:first-child{padding-left:0;border:0}
+.stats small{display:block;color:var(--mut);font-size:11px;margin-bottom:5px}.stats b{font-size:15px;font-weight:650}
+.gauge{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12px;color:var(--mut)}
+.gauge i{flex:1;height:6px;border-radius:6px;background:var(--soft);overflow:hidden}.gauge i b{display:block;height:100%;border-radius:6px;background:var(--up)}
+.gauge span{font-weight:650;color:var(--ink)}
 .row{display:flex;gap:10px;margin-top:16px}
-.btn{flex:1;border:0;border-radius:14px;padding:14px;font-weight:650;font-size:14px}
-.btn.main{background:var(--green);color:#06150E}
-.btn.ghost{background:var(--card2);color:var(--soft)}
-.btn.red{background:var(--red-bg);color:var(--red)}
-.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .2s var(--ease)}
-.idea.open .more{grid-template-rows:1fr}.more>div{overflow:hidden}
-.why{font-size:13px;line-height:1.65;color:var(--soft);padding-top:16px}
-.plan{background:var(--card2);border-radius:14px;padding:14px;margin-top:14px}
-.plan div{display:flex;justify-content:space-between;font-size:12px;margin-bottom:9px}.plan div:last-child{margin:0}
-.plan span{color:var(--muted)}.plan b{font-weight:620}
-.src{margin-top:12px;font-size:11px}.src a{color:var(--muted);margin-right:12px}
-.link{background:none;border:0;color:var(--muted);font-size:12px;padding:14px 0 0;width:100%;text-align:left}
-.empty{min-height:56vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.empty .ic{width:68px;height:68px;border-radius:23px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;margin-bottom:24px;color:var(--green);font-size:26px}
-.empty h2{font-size:23px;letter-spacing:-.7px;margin:0 0 10px}.empty p{font-size:13px;line-height:1.7;color:var(--muted);max-width:250px;margin:0}
-.err{background:var(--red-bg);color:var(--red);border-radius:14px;padding:14px;font-size:13px;line-height:1.6;margin-bottom:16px}
-.total{background:var(--card);border-radius:24px;padding:22px;margin-bottom:22px}
-.total .l{color:var(--muted);font-size:12px;margin-bottom:10px}.total .a{font-size:34px;font-weight:700;letter-spacing:-1.3px}.total .p{font-size:13px;margin-top:8px}
-.pos{background:var(--card);border-radius:20px;padding:17px 18px;margin-bottom:12px}
-.pos .t{display:flex;justify-content:space-between;align-items:center}
-.pos .n{font-size:16px;font-weight:650}.pos .s{color:var(--muted);font-size:11px;margin-top:5px}
-.pos .v{text-align:right;font-size:16px;font-weight:650}.pos .v small{display:block;font-size:12px;margin-top:4px}
-.up{color:var(--green)}.dn{color:var(--red)}.mu{color:var(--muted)}
-.sig{margin-top:14px;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;font-weight:600}
-.sig.sell{background:var(--red-bg);color:var(--red)}.sig.win{background:var(--green-bg);color:var(--green)}
-.sig.warn{background:rgba(217,164,65,.12);color:#D9A441;font-weight:500}
-.nav{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);transform:translateX(-50%);width:min(350px,calc(100% - 40px));height:66px;padding:6px;display:flex;gap:4px;border-radius:24px;border:1px solid #30393C;background:rgba(24,30,33,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 12px 40px rgba(0,0,0,.45);z-index:5}
-.nav button{flex:1;border:0;background:none;border-radius:18px;color:var(--muted);font-size:12px;font-weight:600;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;position:relative}
-.nav button.on{background:#303A3C;color:var(--white)}
-.nav svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7}
-.nav i{position:absolute;top:9px;right:calc(50% - 26px);min-width:17px;height:17px;border-radius:9px;background:var(--green);color:#06150E;font:700 10px/17px system-ui;text-align:center;font-style:normal;padding:0 4px}
-.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}.sheet-bg.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:430px;background:#14191B;border-radius:28px 28px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(105%);transition:transform .25s var(--ease);z-index:21;max-height:90dvh;overflow:auto}
-.sheet.on{transform:none}
-.sheet h3{margin:0 0 6px;font-size:20px;letter-spacing:-.5px}.sheet p{margin:0 0 16px;font-size:13px;line-height:1.6;color:var(--muted)}
-.sheet label{display:block;font-size:11px;color:var(--muted);margin:12px 0 6px}
-.sheet input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--white);font-size:16px}
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-150%);background:#252D30;border:1px solid #3A4548;border-radius:16px;padding:13px 16px;font-size:13px;z-index:40;transition:transform .3s var(--ease);max-width:calc(100% - 32px)}.toast.on{transform:translate(-50%,0)}
-.fine{color:#687376;font-size:11px;line-height:1.6;margin-top:22px}
+.btn{flex:1;border:0;border-radius:16px;padding:15px;font-weight:650;font-size:15px}
+.btn.main{background:var(--ink);color:#fff}.btn.ghost{background:var(--soft);color:var(--ink)}.btn.red{background:var(--dn-bg);color:var(--dn)}
+.btn[disabled]{opacity:.4}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s var(--ease)}
+.open .more{grid-template-rows:1fr}.more>div{overflow:hidden}
+.why{font-size:14px;line-height:1.65;color:#3C403F;margin:16px 0 0}
+.plan{background:var(--soft);border-radius:16px;padding:14px;margin-top:14px}
+.plan div{display:flex;justify-content:space-between;font-size:13px;margin-bottom:9px}.plan div:last-child{margin:0}.plan span{color:var(--mut)}.plan b{font-weight:650}
+.src{margin-top:12px;font-size:12px}.src a{color:var(--mut);margin-right:12px}
+.link{background:none;border:0;color:var(--mut);font-size:12px;padding:14px 0 0;width:100%;text-align:left}
+.empty{min-height:46vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.empty .ic{width:72px;height:72px;border-radius:26px;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;margin-bottom:22px;color:var(--up);font-size:26px}
+.empty h2{font-family:var(--serif);font-size:27px;margin:0 0 10px;font-weight:600}.empty p{font-size:14px;line-height:1.65;color:var(--mut);max-width:262px;margin:0}
+.err{background:var(--dn-bg);color:var(--dn);border-radius:16px;padding:14px;font-size:13px;line-height:1.6;margin-bottom:14px}
+.pos .t{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pos .n{font-family:var(--serif);font-size:20px;font-weight:600}.pos .s{color:var(--mut);font-size:12px;margin-top:4px}
+.pos .v{text-align:right}.pos .v b{display:block;font-family:var(--serif);font-size:22px;font-weight:600}.pos .v small{font-size:12px}
+.up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--mut)}
+.sig{margin-top:14px;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;font-weight:600}
+.sig.sell{background:var(--dn);color:#fff}.sig.win{background:var(--up-bg);color:var(--up)}.sig.warn{background:var(--warn-bg);color:var(--warn);font-weight:500}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.kp .card{margin:0;padding:16px}
+.kp b{font-family:var(--serif);font-size:28px;font-weight:600;letter-spacing:-.6px;display:block}.kp small{color:var(--mut);font-size:12px}
+.donut{display:flex;align-items:center;gap:18px}.donut svg{width:128px;flex:none}
+.leg{flex:1;font-size:13px}.leg div{display:flex;justify-content:space-between;align-items:center;margin:7px 0;gap:8px}.leg i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:8px}
+.leg span{color:var(--mut)}.leg b{font-weight:650}
+.acc{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line);gap:12px}
+.acc:first-of-type{border:0}.acc .l{flex:1}.acc .l b{font-size:15px;font-weight:650}.acc .l small{color:var(--mut);margin-left:6px}
+.acc .bar{height:5px;border-radius:5px;background:var(--soft);margin-top:8px;overflow:hidden}.acc .bar i{display:block;height:100%;border-radius:5px}
+.acc button.amt{background:var(--soft);border:0;border-radius:12px;padding:9px 12px;font-weight:650;font-size:14px}
+.nav{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);width:min(374px,calc(100% - 28px));height:68px;padding:6px;display:flex;gap:2px;border-radius:26px;background:rgba(255,255,255,.88);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 14px 40px rgba(60,45,20,.16),0 0 0 1px rgba(60,45,20,.05);z-index:5}
+.nav button{flex:1;border:0;background:none;border-radius:20px;color:var(--mut);font-size:11px;font-weight:600;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;position:relative;transition:background .2s,color .2s}
+.nav button.on{background:var(--ink);color:#fff}
+.nav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav i{position:absolute;top:6px;right:calc(50% - 25px);min-width:16px;height:16px;border-radius:8px;background:var(--dn);color:#fff;font:700 10px/16px system-ui;text-align:center;font-style:normal;padding:0 4px}
+.nav i.g{background:var(--up)}
+.sheet-bg{position:fixed;inset:0;background:rgba(20,18,12,.38);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}.sheet-bg.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:430px;background:var(--bg);border-radius:30px 30px 0 0;padding:24px 20px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(105%);visibility:hidden;transition:transform .28s var(--ease),visibility 0s .28s;z-index:21;max-height:90dvh;overflow:auto}
+.sheet.on{transform:none;visibility:visible;transition:transform .28s var(--ease),visibility 0s}
+.sheet h3{margin:0 0 6px;font-family:var(--serif);font-size:24px;font-weight:600}.sheet p{margin:0 0 14px;font-size:14px;line-height:1.6;color:var(--mut)}
+.sheet label{display:block;font-size:12px;color:var(--mut);margin:12px 0 6px}
+.sheet input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);font-size:16px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-160%);background:var(--ink);color:#fff;border-radius:16px;padding:13px 16px;font-size:13px;z-index:40;transition:transform .3s var(--ease);max-width:calc(100% - 32px)}.toast.on{transform:translate(-50%,0)}
+.fine{color:var(--mut2);font-size:11px;line-height:1.6;margin-top:20px}
+.seg{display:flex;gap:6px;margin:12px 0 0}.seg button{border:0;background:var(--soft);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:600;color:var(--mut)}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+/* animation d'ouverture d'origine */
+#splash{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .7s ease,transform .8s cubic-bezier(.3,.7,.2,1),visibility .7s}
+#splash.out{opacity:0;visibility:hidden;transform:scale(1.06)}
+.sp-logo{position:relative;width:132px;height:132px}
+.sp-logo img{width:100%;height:100%;border-radius:30px;display:block;animation:splashin 1s cubic-bezier(.2,.8,.2,1) both,glow 2.4s ease-in-out infinite alternate}
+.sp-logo::after{content:"";position:absolute;inset:0;border-radius:30px;pointer-events:none;background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.5) 50%,transparent 62%);background-size:260% 100%;background-position:160% 0;animation:sweep 1.5s cubic-bezier(.3,.6,.2,1) .9s both}
+.sp-ring{position:absolute;left:-9px;top:-9px;width:calc(100% + 18px);height:calc(100% + 18px);overflow:visible}
+.sp-ring rect{fill:none;stroke:var(--accent);stroke-width:1;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:sdraw 1.6s cubic-bezier(.5,.1,.2,1) .3s forwards}
+.sp-word{font-size:14px;font-weight:600;letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;color:#C9CED6;animation:wordin 1.2s cubic-bezier(.2,.8,.2,1) .8s both}
+.sp-line{width:96px;height:2px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+.sp-line i{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;animation:load 1.6s cubic-bezier(.4,.1,.2,1) .4s forwards}
+@keyframes splashin{from{opacity:0;transform:scale(.86);filter:blur(10px)}}
+@keyframes glow{from{box-shadow:0 0 40px rgba(90,168,255,.06)}to{box-shadow:0 0 90px rgba(90,168,255,.22)}}
+@keyframes sdraw{to{stroke-dashoffset:0}}
+@keyframes sweep{from{background-position:160% 0}to{background-position:-60% 0}}
+@keyframes wordin{from{opacity:0;letter-spacing:.9em;filter:blur(6px)}to{opacity:1;letter-spacing:.42em}}
+@keyframes load{to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
-<body>
+<body class="fresh">
+<div id="splash" aria-hidden="true"><div class="sp-logo"><img src="icon-512.png" alt=""><svg class="sp-ring" viewBox="0 0 100 100"><rect x="1" y="1" width="98" height="98" rx="26" pathLength="1"/></svg></div><div class="sp-word">AlgoTrade</div><div class="sp-line"><i></i></div></div>
 <main class="app">
-  <header class="top"><div class="brand">S<i>.</i>CAN</div><button class="round" id="gear" aria-label="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.3 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg></button></header>
+  <header class="top"><div class="brand"><img src="icon-192.png" alt="">AlgoTrade</div><button class="round" id="gear" aria-label="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.3 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg></button></header>
   <section class="screen on" id="scan"></section>
   <section class="screen" id="pos"></section>
+  <section class="screen" id="ana"></section>
+  <section class="screen" id="cap"></section>
 </main>
-<nav class="nav"><button class="on" data-go="scan"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>Scan<i id="bd" hidden></i></button><button data-go="pos"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M7 15l3-3 3 2 4-5"/></svg>Positions<i id="bp" hidden></i></button></nav>
+<nav class="nav">
+  <button class="on" data-go="scan"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>Scan<i class="g" id="bd" hidden></i></button>
+  <button data-go="pos"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7"/></svg>Positions<i id="bp" hidden></i></button>
+  <button data-go="ana"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-7"/></svg>Analyse</button>
+  <button data-go="cap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12V4M12 12l5.5 5.5"/></svg>Capital</button>
+</nav>
 <div class="sheet-bg" id="bg"></div><div class="sheet" id="sheet"></div><div class="toast" id="toast"></div>
 <script src="core.js"></script>
 <script src="names.js"></script>
-<script>
-(function () {
-'use strict';
-const C = window.AlgoCore, S = C.state, F = C.fmt, N = window.AlgoNames, $ = s => document.querySelector(s);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const pc = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + new Intl.NumberFormat('fr-FR', {minimumFractionDigits: d, maximumFractionDigits: d}).format(Math.abs(v)) + ' %';
-const day = iso => new Date(iso + (String(iso).length === 10 ? 'T12:00:00' : '')).toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
-let tab = 'scan', open = new Set(), sheetFn = null;
-
-/* ---- quelles idées montrer : seulement ce qui est encore actionnable ---- */
-const MAXAGE_H = {cfd: 24, short_term: 48, swing: 48, long_term: 120};
-function active(a) {
-  if (!C.afterReset(a.ts) || S.dismissed.has(a.id) || C.takenIds().has(a.id) || a.status === 'closed') return false;
-  if (!a.direction || !(a.amount_eur > 0)) return false;                 // « Éviter » : rien à faire, on ne l'affiche pas
-  const now = Date.now(), ts = Date.parse(a.ts);
-  if (a.expires_ts && Date.parse(a.expires_ts) < now) return false;
-  if (a.category === 'event') return !a.exit_date || a.exit_date >= C.todayISO();
-  return (now - ts) / 36e5 <= (MAXAGE_H[a.category] || 48);
-}
-function figures(a) {
-  const ref = a.ref_px || C.parseLevel(a.entry, 'entry'), tgt = a.target_px || C.parseLevel(a.target, 'target'), stp = a.stop_px || C.parseLevel(a.stop, 'stop');
-  const dir = a.direction === 'short' ? -1 : 1, lev = a.category === 'cfd' ? (C.levOf(a) || 1) : 1;
-  const g = ref && tgt && a.category !== 'event' ? (tgt / ref - 1) * 100 * dir * lev : null;
-  const l = ref && stp ? (stp / ref - 1) * 100 * dir * lev : null;
-  return {ref, tgt, stp, gain: g, loss: l, gainEur: g != null ? a.amount_eur * g / 100 : null};
-}
-const ideas = () => (S.alerts || []).filter(active).sort((a, b) => (b.conviction || 0) - (a.conviction || 0) || String(b.ts).localeCompare(String(a.ts)));
-
-function ideaHtml(a) {
-  const f = figures(a), id = N ? N.resolve(a) : {name: a.title}, isOpen = open.has(a.id), ev = a.category === 'event';
-  const plan = [['Entrée', a.entry], ['Stop', a.stop], [ev ? 'Vente' : 'Objectif', a.target], ['Horizon', a.horizon]].filter(([, v]) => v).map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('');
-  const src = (a.sources || []).filter(s => /^https?:\/\//.test(s.url)).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>`).join('');
-  const big = ev && a.exit_date ? `<div class="big date">${esc(day(a.exit_date))}</div><small>jour de la vente · ${esc(a.amount_eur)} € à investir</small>`
-    : f.gain != null ? `<div class="big">${pc(f.gain)}</div><small>${esc(F.signed(f.gainEur, 0))} pour ${esc(a.amount_eur)} € investis</small>` : `<div class="big date">${esc(a.amount_eur)} €</div><small>à investir</small>`;
-  const right = !ev && a.horizon ? `<div class="r">DURÉE<b>${esc(a.horizon)}</b></div>` : '';
-  return `<article class="idea ${isOpen ? 'open' : ''}" data-id="${esc(a.id)}">
-    <div class="badge ${a.direction === 'short' ? 'sell' : ''}">${a.direction === 'short' ? '↘ VENDRE (SHORT)' : '↗ ACHETER'}</div>
-    <div class="name">${esc(id.name)}</div><div class="tk">${esc(a.ticker || '')}${id.xtb ? ' · XTB ' + esc(id.xtb) : ''}</div>
-    <div class="gain"><div>${big}</div>${right}</div>
-    ${f.loss != null ? `<div class="risk"><span>Perte maximale si ça tourne mal</span><b>${pc(f.loss)}</b></div>` : ''}
-    <div class="row"><button class="btn main" data-take="${esc(a.id)}">J'ai acheté</button><button class="btn ghost" data-more="${esc(a.id)}">${isOpen ? 'Réduire' : 'En savoir plus'}</button></div>
-    <div class="more"><div>
-      ${a.thesis || a.summary ? `<p class="why">${esc(a.thesis || a.summary)}</p>` : ''}
-      ${plan ? `<div class="plan">${plan}</div>` : ''}${a.risk ? `<p class="why"><b>Risque principal.</b> ${esc(a.risk)}</p>` : ''}
-      ${src ? `<div class="src">${src}</div>` : ''}
-      <button class="link" data-skip="${esc(a.id)}">Ne plus afficher cette idée</button>
-    </div></div></article>`;
-}
-
-function viewScan() {
-  const list = ideas(), upd = S.alerts && S.alerts.length ? '' : '';
-  let body;
-  if (S.alertsErr === 'token') body = `<div class="err">Pour charger les idées, ajoute ton jeton GitHub dans les réglages (roue dentée en haut à droite).</div>`;
-  else if (S.alertsErr) body = `<div class="err">Impossible de charger les idées : ${esc(S.alertsErr)}.</div>`;
-  else if (S.alerts === null) body = `<div class="empty"><p>Chargement…</p></div>`;
-  else if (!list.length) body = `<div class="empty"><div class="ic">✳</div><h2>Rien à acheter aujourd'hui.</h2><p>Le scan tourne en arrière-plan. Tu recevras une notification dès qu'une bonne idée apparaît.</p></div>`;
-  else body = `<div class="cards">${list.map(ideaHtml).join('')}</div><p class="fine">Aide à la décision, pas un conseil financier. Les gains affichés sont des objectifs, jamais garantis. Tu peux perdre tout ou partie de ta mise.</p>`;
-  const fresh = S.alerts && S.alerts.length ? Math.max(...S.alerts.map(a => Date.parse(a.ts) || 0)) : 0;
-  return `<h1>Scan.</h1><p class="sub">${list.length ? (list.length === 1 ? '1 idée du moment' : list.length + ' idées du moment, la meilleure en premier') : "L'analyse tourne en continu"}</p>
-    <div class="status"><b></b>${S.alerts ? 'Analyse à jour' : 'Connexion…'}${fresh ? ' · dernière idée ' + esc(F.ago(new Date(fresh).toISOString())) : ''}</div>${body}`;
-}
-
-function posHtml(raw) {
-  const p = C.positionView(raw), id = N ? N.resolve({ticker: p.ticker, title: p.title}) : {name: p.title}, r = p.res, cl = r && r.eur >= 0 ? 'up' : 'dn';
-  const since = Math.max(0, Math.round((Date.now() - Date.parse(p.openedAt)) / 864e5));
-  const alert = (S.alerts || []).find(a => a.id === p.alertId) || {};
-  let sig = '';
-  if (p.hit === 'stop') sig = `<div class="sig sell">Vends maintenant : le stop est touché. Mieux vaut limiter la perte.</div>`;
-  else if (p.hit === 'target') sig = `<div class="sig win">Objectif atteint : c'est le moment d'encaisser le gain.</div>`;
-  else if (alert.exit_date && alert.exit_date <= C.todayISO()) sig = `<div class="sig sell">Vends aujourd'hui avant la clôture.</div>`;
-  else if (alert.exit_date) sig = `<div class="sig win">Vente prévue le ${esc(day(alert.exit_date))}.</div>`;
-  if (!sig && !isFinite(p.stop)) sig = `<div class="sig warn">Pas de stop défini : place-en un chez ton courtier.</div>`;
-  return `<div class="pos"><div class="t"><div><div class="n">${esc(id.name)}</div><div class="s">${esc(p.ticker)} · ${esc(p.amount)} € · depuis ${since} j</div></div>
-    <div class="v ${r ? cl : 'mu'}">${r ? esc(F.signed(r.eur, 0)) : 'en attente'}<small>${r ? pc(r.pct) : 'du premier cours'}</small></div></div>${sig}
-    <div class="row"><button class="btn ghost" data-close="${esc(p.id)}">J'ai vendu</button></div></div>`;
-}
-function viewPos() {
-  const open_ = S.positions.positions.filter(p => p.status !== 'closed'), vs = open_.map(C.positionView), ok = vs.filter(v => v.res);
-  const eur = ok.reduce((s, v) => s + v.res.eur, 0), inv = ok.reduce((s, v) => s + v.amount, 0);
-  const total = ok.length ? `<div class="total"><div class="l">Résultat de tes positions</div><div class="a ${eur >= 0 ? 'up' : 'dn'}">${esc(F.signed(eur, 0))}</div><div class="p mu">${pc(inv ? eur / inv * 100 : 0)} sur ${esc(F.eur(inv, 0))} investis</div></div>` : '';
-  const body = open_.length ? open_.map(posHtml).join('') : `<div class="empty"><div class="ic">◌</div><h2>Aucune position.</h2><p>Quand tu achètes une idée du Scan, touche « J'ai acheté » : elle apparaît ici avec le moment de vendre.</p></div>`;
-  return `<h1>Positions.</h1><p class="sub">Ce que tu détiens, en un coup d'œil</p>${total}${body}`;
-}
-
-function render() {
-  $('#scan').innerHTML = viewScan(); $('#pos').innerHTML = viewPos();
-  const n = ideas().length, np = S.positions.positions.filter(p => p.status !== 'closed' && ['stop', 'target'].includes(C.positionView(p).hit)).length;
-  const b = $('#bd'); b.hidden = !n; b.textContent = n; const q = $('#bp'); q.hidden = !np; q.textContent = np;
-}
-function go(t) { tab = t; document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === t)); document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.go === t)); scrollTo(0, 0); if (t === 'scan') C.markAlertsSeen(); }
-const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2800); };
-
-/* ---- feuilles (achat, vente, réglages) ---- */
-function sheet(html, ok) { $('#sheet').innerHTML = html; sheetFn = ok; $('#bg').classList.add('on'); $('#sheet').classList.add('on'); }
-function closeSheet() { $('#bg').classList.remove('on'); $('#sheet').classList.remove('on'); sheetFn = null; }
-function takeSheet(id) {
-  const a = S.alerts.find(x => x.id === id); if (!a) return; const f = figures(a);
-  sheet(`<h3>Tu as acheté ${esc(N ? N.resolve(a).name : a.title)} ?</h3><p>Je le suis pour toi et je te dis quand vendre. Corrige si ton ordre réel est différent.</p>
-    <label>Montant investi (€)</label><input id="f-amt" inputmode="decimal" value="${esc(a.amount_eur)}">
-    <label>Prix d'achat</label><input id="f-px" inputmode="decimal" value="${esc(f.ref || '')}">
-    <div class="row"><button class="btn ghost" data-x>Annuler</button><button class="btn main" data-ok>Suivre cette position</button></div>`, () => {
-    const num = s => parseFloat(String($(s).value).replace(',', '.'));
-    try { const r = C.takePosition(a, {amount: num('#f-amt'), entry: num('#f-px'), stop: f.stp, target: a.category === 'event' ? null : f.tgt, note: '', reason: ''}); closeSheet(); go('pos'); render(); toast('Position suivie'); Promise.resolve(r).catch(() => {}); }
-    catch (e) { toast(e.message); }
-  });
-}
-function closeSheetFor(id) {
-  const p = C.positionView(S.positions.positions.find(x => x.id === id));
-  sheet(`<h3>Tu as vendu ?</h3><p>Indique le prix de vente pour clôturer le suivi.</p><label>Prix de vente</label><input id="f-px" inputmode="decimal" value="${esc(p.last || '')}">
-    <div class="row"><button class="btn ghost" data-x>Annuler</button><button class="btn main" data-ok>Clôturer</button></div>`, () => {
-    try { const r = C.closePosition(id, parseFloat(String($('#f-px').value).replace(',', '.'))); closeSheet(); render(); toast('Position clôturée'); Promise.resolve(r).catch(() => {}); } catch (e) { toast(e.message); }
-  });
-}
-const PUSH = {on: 'Activées sur cet appareil.', off: 'Désactivées.', denied: 'Refusées : autorise-les dans Réglages > Notifications > Scan.', install: "Sur iPhone : Partager, « Sur l'écran d'accueil », puis ouvre l'app depuis son icône.", unsupported: 'Non gérées par ce navigateur.'};
-async function settingsSheet() {
-  const st = await C.pushStatus();
-  sheet(`<h3>Réglages</h3><p>Notifications : <b style="color:var(--white)">${esc(PUSH[st] || PUSH.off)}</b></p>
-    <div class="row" style="margin-top:0">${st === 'on' ? '<button class="btn ghost" data-push="test">Tester</button><button class="btn red" data-push="off">Couper</button>' : `<button class="btn main" data-push="on" ${st === 'install' || st === 'unsupported' ? 'disabled style="opacity:.4"' : ''}>Activer les notifications</button>`}</div>
-    <label>Jeton GitHub (lecture des idées et sauvegarde des positions)</label><input id="f-tok" type="password" autocomplete="off" placeholder="${S.settings.token ? '•••••••• (enregistré)' : 'ghp_…'}">
-    <div class="row"><button class="btn ghost" data-x>Fermer</button><button class="btn main" data-ok>Enregistrer</button></div>
-    <button class="link" data-classic>Ouvrir l'ancienne version (radar, capital, analyse)</button>`, () => {
-    const v = $('#f-tok').value.trim(); if (v) { C.saveSettings({...S.settings, token: v}); toast('Jeton enregistré'); } closeSheet();
-  });
-}
-
-document.addEventListener('click', async e => {
-  const t = e.target.closest('button,a'); if (!t) { if (e.target.id === 'bg') closeSheet(); return; }
-  const d = t.dataset;
-  if (d.go) return go(d.go);
-  if (t.id === 'gear') return settingsSheet();
-  if (d.more) { open.has(d.more) ? open.delete(d.more) : open.add(d.more); return render(); }
-  if (d.take) return takeSheet(d.take);
-  if (d.close) return closeSheetFor(d.close);
-  if (d.skip) { C.dismissAlert(d.skip); return; }
-  if (d.classic !== undefined) return location.assign('classic.html');
-  if ('x' in d) return closeSheet();
-  if ('ok' in d && sheetFn) return sheetFn();
-  if (d.push) { try { if (d.push === 'on') await C.enablePush(); if (d.push === 'off') await C.disablePush(); if (d.push === 'test') await C.testNotification(); toast(d.push === 'on' ? 'Notifications activées' : d.push === 'off' ? 'Notifications coupées' : 'Test envoyé'); } catch (err) { toast(err.message); } settingsSheet(); }
-});
-$('#bg').addEventListener('click', closeSheet);
-
-C.on('change', render);
-render(); C.loadAll();
-setInterval(() => { if (!document.hidden) C.loadLive(); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { C.loadAll(); } });
-{ const h = location.hash.slice(1); if (h === 'pos' || h === 'positions') go('pos'); }
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-  if (navigator.serviceWorker.controller) { let rl = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!rl) { rl = true; location.reload(); } }); }
-  navigator.serviceWorker.addEventListener('message', e => { const t = e.data && e.data.goto; go(t === 'positions' || t === 'pos' ? 'pos' : 'scan'); C.loadAll(); });
-}
-})();
-</script>
+<script src="viz.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
