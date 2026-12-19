@@ -7,6 +7,8 @@ const nf = d => new Intl.NumberFormat('fr-FR', {minimumFractionDigits: d, maximu
 const pc = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(d).format(Math.abs(v)) + ' %';
 const tone = v => v > 0 ? 'up' : v < 0 ? 'dn' : 'mu';
 const day = iso => new Date(iso + (String(iso).length === 10 ? 'T12:00:00' : '')).toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
+const K = () => V.K();
+const PAL = () => document.body.classList.contains('dark') ? ['#55C995', '#E0B357', '#6CA9FF', '#E17C7C', '#A98BFF', '#9AA3A6'] : ['#1F6B45', '#C9A15B', '#6CA9FF', '#C2553A', '#8D7BD1', '#7B7A72'];
 const TABS = ['scan', 'pos', 'ana', 'cap'];
 let tab = 'scan', open = new Set(), sheetFn = null, period = '3m';
 const nameOf = o => (N ? N.resolve(o).name : (o.title || o.ticker));
@@ -36,7 +38,7 @@ function ideaHtml(a) {
   const src = (a.sources || []).filter(s => /^https?:\/\//.test(s.url)).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>`).join('');
   const big = ev && a.exit_date ? `<div class="big mid ink">${esc(day(a.exit_date))}</div><div class="bigsub">jour de la vente</div>`
     : f.gain != null ? `<div class="big ${short ? '' : ''}">${pc(f.gain)}</div><div class="bigsub">${esc(F.signed(f.gainEur, 0))} pour ${esc(a.amount_eur)} € investis</div>` : `<div class="big mid ink">${esc(a.amount_eur)} €</div><div class="bigsub">à investir</div>`;
-  const chart = sp ? V.spark(sp, {h: 84, color: short ? '#C2553A' : '#1F6B45'}) : V.levels({stop: f.stp, entry: f.ref, target: f.tgt, last: S.stockQuotes && S.stockQuotes[a.ticker] ? S.stockQuotes[a.ticker].last : null});
+  const chart = sp ? V.spark(sp, {h: 84, color: short ? K().dn : K().up}) : V.levels({stop: f.stp, entry: f.ref, target: f.tgt, last: S.stockQuotes && S.stockQuotes[a.ticker] ? S.stockQuotes[a.ticker].last : null});
   const conv = Number(a.conviction) || 0;
   return `<article class="card ${isOpen ? 'open' : ''}" data-id="${esc(a.id)}">
     <span class="badge ${short ? 'dn' : ''}">${short ? '↘ VENDRE À DÉCOUVERT' : '↗ ACHETER'}</span>
@@ -87,7 +89,7 @@ function posHtml(raw) {
   else if (al.exit_date && al.exit_date <= C.todayISO()) sig = `<div class="sig sell">Vends aujourd'hui avant la clôture.</div>`;
   else if (al.exit_date) sig = `<div class="sig win">Vente prévue le ${esc(day(al.exit_date))}.</div>`;
   if (!sig && !isFinite(p.stop)) sig = `<div class="sig warn">Pas de stop défini : place-en un chez ton courtier.</div>`;
-  const chart = sp ? V.spark(sp, {h: 64, color: r && r.eur < 0 ? '#C2553A' : '#1F6B45'}) : V.levels({stop: p.stop, entry: p.entry, target: p.target, last: p.last});
+  const chart = sp ? V.spark(sp, {h: 64, color: r && r.eur < 0 ? K().dn : K().up}) : V.levels({stop: p.stop, entry: p.entry, target: p.target, last: p.last});
   return `<div class="card pos"><div class="t"><div><div class="n">${esc(nameOf({ticker: p.ticker, title: p.title}))}</div><div class="s">${esc(p.ticker)} · ${esc(p.amount)} € · depuis ${since} j</div></div>
     <div class="v ${r ? tone(r.eur) : 'mu'}"><b>${r ? esc(F.signed(r.eur, 0)) : 'en attente'}</b><small>${r ? pc(r.pct) : 'du premier cours'}</small></div></div>
     <div style="margin-top:10px">${chart}</div>${sig}<div class="row"><button class="btn ghost" data-close="${esc(p.id)}">J'ai vendu</button></div></div>`;
@@ -96,26 +98,26 @@ function viewPos() {
   const open_ = S.positions.positions.filter(p => p.status !== 'closed'), vs = open_.map(C.positionView), ok = vs.filter(v => v.res);
   const eur = ok.reduce((s, v) => s + v.res.eur, 0), inv = ok.reduce((s, v) => s + v.amount, 0), pts = cumulative(perfEvents().filter(e => !e.closed || true), 0);
   const total = ok.length ? `<div class="card"><div class="lab">Résultat de tes positions ouvertes</div><div class="big mid ${eur < 0 ? 'neg' : eur > 0 ? '' : 'ink'}">${esc(F.signed(eur, 0))}</div><div class="bigsub">${pc(inv ? eur / inv * 100 : 0)} sur ${esc(F.eur(inv, 0))} investis</div>
-    ${pts.length > 1 ? `<div style="margin-top:12px">${V.spark(pts, {h: 80, zero: true, color: eur < 0 ? '#C2553A' : '#1F6B45'})}</div>` : ''}</div>` : '';
+    ${pts.length > 1 ? `<div style="margin-top:12px">${V.spark(pts, {h: 80, zero: true, color: eur < 0 ? K().dn : K().up})}</div>` : ''}</div>` : '';
   const body = open_.length ? open_.map(posHtml).join('') : `<div class="empty"><div class="ic">◌</div><h2>Aucune position.</h2><p>Quand tu achètes une idée du Scan, touche « J'ai acheté » : elle apparaît ici avec le moment de vendre.</p></div>`;
   return `<h1>Positions.</h1><p class="sub">Ce que tu détiens, et quand le vendre.</p>${total}${body}`;
 }
 
 /* ---------- Analyse ---------- */
-const COLORS = ['#1F6B45', '#C9A15B', '#6CA9FF', '#C2553A', '#8D7BD1', '#7B7A72'];
 function viewAna() {
-  const ev = perfEvents(); if (!ev.length) return `<h1>Analyse.</h1><p class="sub">Tes résultats, en clair.</p><div class="empty"><div class="ic">◔</div><h2>Rien à analyser pour l'instant.</h2><p>Dès que tu suis une position, ses résultats et ses courbes apparaissent ici.</p></div>`;
+  if (anaMode === 'sim') return viewSim();
+  const ev = perfEvents(); if (!ev.length) return `<h1>Analyse.</h1><p class="sub">Tes résultats, en clair.</p>${modeSeg('mine')}<div class="empty"><div class="ic">◔</div><h2>Rien à analyser pour l'instant.</h2><p>Dès que tu suis une position, ses résultats et ses courbes apparaissent ici.</p></div>`;
   const since = sinceOf(), pts = cumulative(ev, since), net = pts.length ? pts[pts.length - 1].v : 0;
   const closed = ev.filter(e => e.closed && (!since || e.t >= since)), wins = closed.filter(e => e.d > 0), losses = closed.filter(e => e.d < 0);
   const avg = a => a.length ? a.reduce((s, e) => s + e.d, 0) / a.length : null, rate = closed.length ? wins.length / closed.length * 100 : null;
-  const open_ = S.positions.positions.filter(p => p.status !== 'closed'), parts = open_.map((p, i) => ({v: p.amount, name: nameOf({ticker: p.ticker, title: p.title}), color: COLORS[i % COLORS.length]}));
+  const open_ = S.positions.positions.filter(p => p.status !== 'closed'), parts = open_.map((p, i) => ({v: p.amount, name: nameOf({ticker: p.ticker, title: p.title}), color: PAL()[i % 6]}));
   const months = {}; closed.forEach(e => { const k = new Date(e.t).toISOString().slice(0, 7); months[k] = (months[k] || 0) + e.d; });
   const mItems = Object.keys(months).sort().slice(-6).map(k => ({label: new Date(k + '-15').toLocaleDateString('fr-FR', {month: 'short'}).replace('.', ''), v: months[k]}));
   const base = ev.reduce((s, e) => s + e.p.amount, 0), cal = S.calib && S.calib.direction && S.calib.direction.all;
   const best = ev.slice().sort((a, b) => b.d - a.d)[0], worst = ev.slice().sort((a, b) => a.d - b.d)[0];
-  return `<h1>Analyse.</h1><p class="sub">Tes résultats, en clair.</p>
+  return `<h1>Analyse.</h1><p class="sub">Tes résultats, en clair.</p>${modeSeg('mine')}
     <div class="card"><div class="lab">Résultat net, latent inclus</div><div class="big ${net < 0 ? 'neg' : net > 0 ? '' : 'ink'}">${esc(F.signed(net, 0))}</div><div class="bigsub">${base ? pc(net / base * 100) + ' sur ' + esc(F.eur(base, 0)) + ' engagés' : ''}</div>
-      <div style="margin-top:14px">${V.spark(pts, {h: 110, zero: true, color: net < 0 ? '#C2553A' : '#1F6B45'}) || '<p class="bigsub">Pas encore assez de points pour tracer la courbe.</p>'}</div>
+      <div style="margin-top:14px">${V.spark(pts, {h: 110, zero: true, color: net < 0 ? K().dn : K().up}) || '<p class="bigsub">Pas encore assez de points pour tracer la courbe.</p>'}</div>
       <div class="seg">${PER.map(([k, l]) => `<button data-period="${k}" aria-pressed="${period === k}">${l}</button>`).join('')}</div></div>
     <div class="kp"><div class="card"><small>Réussite</small><b>${rate == null ? '–' : nf(0).format(rate) + ' %'}</b><small>${closed.length} position${closed.length > 1 ? 's' : ''} clôturée${closed.length > 1 ? 's' : ''}</small></div>
       <div class="card"><small>Positions ouvertes</small><b>${open_.length}</b><small>en ce moment</small></div>
@@ -131,13 +133,48 @@ function viewAna() {
 /* ---------- Capital ---------- */
 function viewCap() {
   const L = S.ledger, c = C.computeLedger(L), total = c.value, snaps = C.snapshots(L, 12).map(x => ({x: Date.parse(x.date), v: Object.values(x.values).reduce((a, v) => a + v, 0)}));
-  const rows = L.accounts.map((n, i) => ({n, v: c.acc[n].value, color: COLORS[i % COLORS.length]})), parts = rows.filter(r => r.v > 0);
+  const rows = L.accounts.map((n, i) => ({n, v: c.acc[n].value, color: PAL()[i % 6]})), parts = rows.filter(r => r.v > 0);
   return `<h1>Capital.</h1><p class="sub">Où est ton épargne, compte par compte.</p>
     <div class="card"><div class="lab">Capital total</div><div class="big ink">${esc(F.eur(total))}</div>
-      ${snaps.length > 1 ? `<div style="margin-top:12px">${V.spark(snaps, {h: 90, color: '#1F6B45'})}</div>` : ''}</div>
+      ${snaps.length > 1 ? `<div style="margin-top:12px">${V.spark(snaps, {h: 90, color: K().up})}</div>` : ''}</div>
     <div class="card"><div class="lab">Répartition par compte</div>${parts.length ? `<div class="donut">${V.donut(parts.map(r => ({v: r.v, color: r.color})))}<div class="leg">${parts.map(r => `<div><span><i style="background:${r.color}"></i>${esc(r.n)}</span><b>${nf(0).format(total > 0 ? r.v / total * 100 : 0)} %</b></div>`).join('')}</div></div>` : '<p class="bigsub">Aucun montant renseigné.</p>'}</div>
     <div class="card"><div class="lab">Touche un montant pour le mettre à jour</div>${rows.map(r => `<div class="acc"><div class="l"><b>${esc(r.n)}</b><small>${nf(0).format(total > 0 ? Math.max(0, r.v) / total * 100 : 0)} %</small><div class="bar"><i style="width:${total > 0 ? Math.max(0, r.v) / total * 100 : 0}%;background:${r.color}"></i></div></div><button class="amt" data-edit="${esc(r.n)}">${esc(F.eur(r.v))}</button></div>`).join('')}
       <button class="link" data-addacc>+ Ajouter un compte</button></div>`;
+}
+
+/* ---------- thème : clair (défaut) ou sombre « aurore » ---------- */
+let theme = 'light'; try { theme = localStorage.getItem('at.theme') || 'light'; } catch (e) { /* ignore */ }
+function applyTheme(t) {
+  theme = t; document.body.classList.toggle('dark', t === 'dark'); document.documentElement.classList.toggle('dark', t === 'dark'); try { localStorage.setItem('at.theme', t); } catch (e) { /* ignore */ }
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#07090B' : '#F6F2EA';
+}
+applyTheme(theme);
+
+/* ---------- « Si tu avais tout pris » : toutes les idées 7/10 et plus depuis le départ, comparées à ce que tu as réellement pris ---------- */
+const SIM_START = '2026-12-19T00:00:00Z';
+let anaMode = 'mine';
+const modeSeg = m => `<div class="seg" style="margin:0 0 14px"><button data-amode="mine" aria-pressed="${m === 'mine'}">Mes résultats</button><button data-amode="sim" aria-pressed="${m === 'sim'}">Si j'avais tout pris</button></div>`;
+function viewSim() {
+  const sigs = C.alertSignals().filter(x => String(x.ts) >= SIM_START && x.stake > 0), now = Date.now(), t0 = Date.parse(SIM_START);
+  const val = x => x.stake * x.lev * x.move / 100;
+  const simEv = sigs.map(x => ({t: x.open ? now : Date.parse(x.exitTs), d: val(x), x}));
+  const realEv = perfEvents().filter(e => Date.parse(e.p.openedAt) >= t0);
+  const cum = ev => { const r = ev.slice().sort((a, b) => a.t - b.t); let v = 0; const pts = [{x: t0, v: 0}]; for (const e of r) { v += e.d; pts.push({x: Math.max(e.t, t0 + 1), v}); } return pts; };
+  const simPts = cum(simEv), realPts = cum(realEv), sim = simPts[simPts.length - 1].v, real = realPts[realPts.length - 1].v, gap = sim - real;
+  const head = modeSeg('sim'), since = new Date(SIM_START).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'});
+  if (!sigs.length) return `<h1>Analyse.</h1><p class="sub">Ce que ça aurait donné.</p>${head}<div class="card"><div class="lab">Simulation depuis le ${esc(since)}</div><div class="big mid ink">0 €</div><div class="bigsub">Aucune idée envoyée depuis le départ. Dès la prochaine, elle est comptée ici avec le montant conseillé, du jour où elle est envoyée jusqu'à son stop, son objectif ou sa date de vente.</div></div>`;
+  const rows = sigs.slice().sort((a, b) => String(b.ts).localeCompare(String(a.ts))).map(x => { const v = val(x), pct = x.move * x.lev;
+    return `<div class="sim"><div class="l"><b>${esc(x.name)}<span class="tag ${x.taken ? 'on' : ''}">${x.taken ? 'PRIS' : 'NON PRIS'}</span></b><small>${esc(x.stake)} € · ${x.open ? 'en cours' : 'terminé'} · ${esc(F.dateShort(x.ts))}</small></div><div class="r ${tone(v)}"><b>${esc(F.signed(v, 0))}</b><small>${pc(pct)}</small></div></div>`; }).join('');
+  const missed = sigs.filter(x => !x.taken), missedEur = missed.reduce((s, x) => s + val(x), 0);
+  return `<h1>Analyse.</h1><p class="sub">Ce que ça aurait donné.</p>${head}
+    <div class="card"><div class="lab">Si tu avais tout pris, depuis le ${esc(since)}</div><div class="big ${sim < 0 ? 'neg' : sim > 0 ? '' : 'ink'}">${esc(F.signed(sim, 0))}</div>
+      <div class="bigsub">${sigs.length} idée${sigs.length > 1 ? 's' : ''} · ${esc(F.eur(sigs.reduce((s, x) => s + x.stake, 0), 0))} engagés</div>
+      <div style="margin-top:14px">${V.duo({pts: simPts, color: K().up}, {pts: realPts, color: K().ink}, {h: 130})}</div>
+      <div class="lg" style="margin:10px 0 0"><span><i style="border-color:${K().up}"></i>Tout pris ${esc(F.signed(sim, 0))}</span><span><i class="d" style="border-color:${K().ink}"></i>Ce que tu as pris ${esc(F.signed(real, 0))}</span></div></div>
+    <div class="kp"><div class="card"><small>Écart</small><b class="${tone(gap)}">${esc(F.signed(gap, 0))}</b><small>${gap >= 0 ? 'gagné en plus' : 'évité en ne les prenant pas'}</small></div>
+      <div class="card"><small>Idées non prises</small><b>${missed.length}</b><small>${esc(F.signed(missedEur, 0))} au total</small></div></div>
+    <div class="card"><div class="lab">Idée par idée</div>${rows}</div>
+    <p class="fine">Chaque idée est comptée avec son montant conseillé, de son envoi jusqu'au stop, à l'objectif ou à la date de vente. Les idées en cours utilisent le dernier cours connu. Simulation indicative, sans frais ni écarts de prix.</p>`;
 }
 
 /* ---------- rendu ---------- */
@@ -182,7 +219,8 @@ const PUSH = {on: 'Activées sur cet appareil.', off: 'Désactivées.', denied: 
 async function settingsSheet() {
   const st = await C.pushStatus();
   sheet(`<h3>Réglages</h3><p>Notifications : <b style="color:var(--ink)">${esc(PUSH[st] || PUSH.off)}</b></p>
-    <div class="row" style="margin-top:0">${st === 'on' ? '<button class="btn ghost" data-push="test">Tester</button><button class="btn red" data-push="off">Couper</button>' : `<button class="btn main" data-push="on" ${st === 'install' || st === 'unsupported' ? 'disabled' : ''}>Activer les notifications</button>`}</div>
+    <label style="margin-top:0">Apparence</label><div class="opts"><button data-theme="light" aria-pressed="${theme === 'light'}">Clair</button><button data-theme="dark" aria-pressed="${theme === 'dark'}">Sombre · aurore</button></div>
+    <div class="row">${st === 'on' ? '<button class="btn ghost" data-push="test">Tester</button><button class="btn red" data-push="off">Couper</button>' : `<button class="btn main" data-push="on" ${st === 'install' || st === 'unsupported' ? 'disabled' : ''}>Activer les notifications</button>`}</div>
     <label>Jeton GitHub (lecture des idées et sauvegarde)</label><input id="f-tok" type="password" autocomplete="off" placeholder="${S.settings.token ? '•••••••• (enregistré)' : 'ghp_…'}">
     <div class="row"><button class="btn ghost" data-x>Fermer</button><button class="btn main" data-ok>Enregistrer</button></div><button class="link" data-classic>Ouvrir l'ancienne version (radar, événements)</button>`, () => {
     const v = $('#f-tok').value.trim(); if (v) { C.saveSettings({...S.settings, token: v}); toast('Jeton enregistré'); } closeSheet();
@@ -194,6 +232,8 @@ document.addEventListener('click', async e => {
   if (d.go) return go(d.go);
   if (t.id === 'gear') return settingsSheet();
   if (d.more) { open.has(d.more) ? open.delete(d.more) : open.add(d.more); return render(); }
+  if (d.amode) { anaMode = d.amode; render(); return scrollTo(0, 0); }
+  if (d.theme) { applyTheme(d.theme); render(); return settingsSheet(); }
   if (d.period) { period = d.period; return render(); }
   if (d.take) return takeSheet(d.take);
   if (d.close) return sellSheet(d.close);
