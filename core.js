@@ -33,7 +33,7 @@
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
 
   /* ---------- état ---------- */
-  const DEFAULTS = {repo: 'paulyvalent07/AlgoTrade', branch: 'main', dataBranch: 'app-data', token: '', finnhub: '', simStake: 100, riskEur: 10, resetAt: '2026-10-09T10:46:00.000Z'};
+  const DEFAULTS = {repo: 'paulyvalent07/AlgoTrade', branch: 'main', dataBranch: 'app-data', token: '', finnhub: '', simStake: 100, riskEur: 10, feeEur: 1.07, resetAt: '2026-10-09T10:46:00.000Z'};
   const state = {
     settings: {...DEFAULTS, ...ls.get('at.settings', {})},
     ledger: ls.get('at.ledger', {version: 1, accounts: ['XTB', 'Revolut', 'IG', 'Boursorama', 'Trade Republic'], movements: []}),
@@ -93,7 +93,7 @@
       if (!afterReset(a.ts) || !(Number(a.conviction) >= 7)) continue;
       const o = oc[a.id]; if (!o || o.pct == null || !isFinite(o.pct)) continue;
       const open = o.result === 'en cours';
-      out.push({id: a.id, ts: a.ts, exitTs: open ? null : (o.ts || a.ts), open, move: o.pct, stake: a.amount_eur, lev: a.category === 'cfd' ? levOf(a) : 1,
+      out.push({id: a.id, ts: a.ts, exitTs: open ? null : (o.ts || a.ts), open, move: o.pct, stake: a.amount_eur, lev: a.category === 'cfd' ? levOf(a) : 1, fee: feeOf(a),
         name: N ? N.resolve(a).name : (a.title || a.ticker), taken: taken.has(a.id)});
     }
     return out;
@@ -276,11 +276,17 @@
     if (N && p.category === 'cfd') { const x = N.xtbLeverage(p); if (x) return x; }
     return levNum(p.leverage);
   }
-  /* Résultat d'une position à un prix donné : sur le sous-jacent, puis sur le montant alloué (levier inclus). */
+  /* Frais du courtier par ordre (Revolut : 1,07 €), réglables. Les CFD (XTB) n'en ont pas : leur coût est dans le spread. */
+  function feeOf(p) {
+    if (p && p.category === 'cfd') return 0;
+    const f = Number(state.settings.feeEur); return isFinite(f) && f >= 0 ? f : DEFAULTS.feeEur;
+  }
+  /* Résultat d'une position à un prix donné, frais compris : un ordre à l'achat et un ordre à la vente (déjà payé ou à payer).
+   * gross = avant frais ; eur et pct = nets. */
   function pnlAt(p, price) {
     if (!isFinite(price) || !isFinite(p.entry) || p.entry <= 0) return null;
-    const move = (price / p.entry - 1) * (p.direction === 'short' ? -1 : 1), lev = levOf(p);
-    return {underlying: move * 100, pct: move * lev * 100, eur: p.amount * move * lev};
+    const move = (price / p.entry - 1) * (p.direction === 'short' ? -1 : 1), lev = levOf(p), gross = p.amount * move * lev, fees = 2 * feeOf(p), eur = gross - fees;
+    return {underlying: move * 100, pct: p.amount > 0 ? eur / p.amount * 100 : move * lev * 100, eur, gross, fees};
   }
   /* Position enrichie du dernier cours connu (écrit par le suivi planifié). */
   function positionView(p) {
@@ -437,7 +443,8 @@
     state.settings = {repo: (s.repo || '').trim() || DEFAULTS.repo, branch: (s.branch || '').trim() || DEFAULTS.branch,
       dataBranch: (s.dataBranch || '').trim() || DEFAULTS.dataBranch, token: (s.token || '').trim(), finnhub: (s.finnhub || '').trim(),
       simStake: parseFloat(s.simStake) > 0 ? parseFloat(s.simStake) : DEFAULTS.simStake,
-      riskEur: parseFloat(s.riskEur) > 0 ? parseFloat(s.riskEur) : DEFAULTS.riskEur, resetAt: state.settings.resetAt || DEFAULTS.resetAt};
+      riskEur: parseFloat(s.riskEur) > 0 ? parseFloat(s.riskEur) : DEFAULTS.riskEur,
+      feeEur: s.feeEur != null && isFinite(parseFloat(s.feeEur)) && parseFloat(s.feeEur) >= 0 ? parseFloat(s.feeEur) : (state.settings.feeEur ?? DEFAULTS.feeEur), resetAt: state.settings.resetAt || DEFAULTS.resetAt};
     ls.set('at.settings', state.settings); state.ledgerSha = null; return loadAll();
   }
   /* Remise à zéro : les signaux du bot (alertes SFC et courbe « si tu avais tout pris ») ne comptent qu'à partir de cet instant.
@@ -453,7 +460,7 @@
     (state.alerts || []).forEach(a => state.seen.add(a.id)); ls.set('at.seen', [...state.seen]); emit();
   }
 
-  window.AlgoCore = {alertSignals, levOf, loadLive, dismissAlert, state, on, fmt, todayISO, computeLedger, snapshots, loadAll, saveSettings,
+  window.AlgoCore = {alertSignals, levOf, feeOf, loadLive, dismissAlert, state, on, fmt, todayISO, computeLedger, snapshots, loadAll, saveSettings,
     resetSignals, afterReset, addMovement, deleteMovement, addAccount, deleteAccount, unseenCount, markAlertsSeen,
     parseLevel, pnlAt, positionView, calcRisk, REASONS, saveJournal, takePosition, updatePosition, closePosition, deletePosition, takenIds,
     setAmount, pushStatus, enablePush, disablePush, testNotification};

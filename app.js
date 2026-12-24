@@ -26,9 +26,11 @@ function active(a) {
 }
 function figures(a) {
   const ref = a.ref_px || C.parseLevel(a.entry, 'entry'), tgt = a.target_px || C.parseLevel(a.target, 'target'), stp = a.stop_px || C.parseLevel(a.stop, 'stop');
-  const dir = a.direction === 'short' ? -1 : 1, lev = a.category === 'cfd' ? (C.levOf(a) || 1) : 1;
-  const g = ref && tgt && a.category !== 'event' ? (tgt / ref - 1) * 100 * dir * lev : null, l = ref && stp ? (stp / ref - 1) * 100 * dir * lev : null;
-  return {ref, tgt, stp, gain: g, loss: l, gainEur: g != null ? a.amount_eur * g / 100 : null};
+  const dir = a.direction === 'short' ? -1 : 1, lev = a.category === 'cfd' ? (C.levOf(a) || 1) : 1, fees = 2 * C.feeOf(a), amt = Number(a.amount_eur) || 0;
+  /* gain et perte nets des frais d'achat et de vente */
+  const net = x => amt > 0 ? (amt * x / 100 - fees) / amt * 100 : x;
+  const g = ref && tgt && a.category !== 'event' ? net((tgt / ref - 1) * 100 * dir * lev) : null, l = ref && stp ? net((stp / ref - 1) * 100 * dir * lev) : null;
+  return {ref, tgt, stp, gain: g, loss: l, gainEur: g != null ? a.amount_eur * g / 100 : null, fees};
 }
 const ideas = () => (S.alerts || []).filter(active).sort((a, b) => (b.conviction || 0) - (a.conviction || 0) || String(b.ts).localeCompare(String(a.ts)));
 
@@ -37,7 +39,7 @@ function ideaHtml(a) {
   const plan = [['Entrée', a.entry], ['Stop', a.stop], [ev ? 'Vente' : 'Objectif', a.target], ['Horizon', a.horizon]].filter(([, v]) => v).map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('');
   const src = (a.sources || []).filter(s => /^https?:\/\//.test(s.url)).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>`).join('');
   const big = ev && a.exit_date ? `<div class="big mid ink">${esc(day(a.exit_date))}</div><div class="bigsub">jour de la vente</div>`
-    : f.gain != null ? `<div class="big ${short ? '' : ''}">${pc(f.gain)}</div><div class="bigsub">${esc(F.signed(f.gainEur, 0))} pour ${esc(a.amount_eur)} € investis</div>` : `<div class="big mid ink">${esc(a.amount_eur)} €</div><div class="bigsub">à investir</div>`;
+    : f.gain != null ? `<div class="big ${short ? '' : ''}">${pc(f.gain)}</div><div class="bigsub">${esc(F.signed(f.gainEur, 0))} pour ${esc(a.amount_eur)} € investis${f.fees ? ' · frais compris' : ''}</div>` : `<div class="big mid ink">${esc(a.amount_eur)} €</div><div class="bigsub">à investir</div>`;
   const chart = sp ? V.spark(sp, {h: 84, color: short ? K().dn : K().up}) : V.levels({stop: f.stp, entry: f.ref, target: f.tgt, last: S.stockQuotes && S.stockQuotes[a.ticker] ? S.stockQuotes[a.ticker].last : null});
   const conv = Number(a.conviction) || 0;
   return `<article class="card idea ${short ? 'sh' : ''} ${isOpen ? 'open' : ''}" data-id="${esc(a.id)}">
@@ -97,7 +99,7 @@ function posHtml(raw) {
 function viewPos() {
   const open_ = S.positions.positions.filter(p => p.status !== 'closed'), vs = open_.map(C.positionView), ok = vs.filter(v => v.res);
   const eur = ok.reduce((s, v) => s + v.res.eur, 0), inv = ok.reduce((s, v) => s + v.amount, 0), pts = cumulative(perfEvents().filter(e => !e.closed || true), 0);
-  const total = ok.length ? `<div class="card"><div class="lab">Résultat de tes positions ouvertes</div><div class="big mid ${eur < 0 ? 'neg' : eur > 0 ? '' : 'ink'}">${esc(F.signed(eur, 0))}</div><div class="bigsub">${pc(inv ? eur / inv * 100 : 0)} sur ${esc(F.eur(inv, 0))} investis</div>
+  const total = ok.length ? `<div class="card"><div class="lab">Résultat de tes positions ouvertes</div><div class="big mid ${eur < 0 ? 'neg' : eur > 0 ? '' : 'ink'}">${esc(F.signed(eur, 0))}</div><div class="bigsub">${pc(inv ? eur / inv * 100 : 0)} sur ${esc(F.eur(inv, 0))} investis · frais compris</div>
     ${pts.length > 1 ? `<div style="margin-top:12px">${V.spark(pts, {h: 80, zero: true, color: eur < 0 ? K().dn : K().up})}</div>` : ''}</div>` : '';
   const body = open_.length ? open_.map(posHtml).join('') : `<div class="empty"><div class="ic">◌</div><h2>Aucune position.</h2><p>Quand tu achètes une idée du Scan, touche « J'ai acheté » : elle apparaît ici avec le moment de vendre.</p></div>`;
   return `<h1>Positions.</h1><p class="sub">Ce que tu détiens, et quand le vendre.</p>${total}${body}`;
@@ -116,7 +118,7 @@ function viewAna() {
   const base = ev.reduce((s, e) => s + e.p.amount, 0), cal = S.calib && S.calib.direction && S.calib.direction.all;
   const best = ev.slice().sort((a, b) => b.d - a.d)[0], worst = ev.slice().sort((a, b) => a.d - b.d)[0];
   return `<h1>Analyse.</h1><p class="sub">Tes résultats, en clair.</p>${modeSeg('mine')}
-    <div class="card"><div class="lab">Résultat net, latent inclus</div><div class="big ${net < 0 ? 'neg' : net > 0 ? '' : 'ink'}">${esc(F.signed(net, 0))}</div><div class="bigsub">${base ? pc(net / base * 100) + ' sur ' + esc(F.eur(base, 0)) + ' engagés' : ''}</div>
+    <div class="card"><div class="lab">Résultat net, latent inclus</div><div class="big ${net < 0 ? 'neg' : net > 0 ? '' : 'ink'}">${esc(F.signed(net, 0))}</div><div class="bigsub">${base ? pc(net / base * 100) + ' sur ' + esc(F.eur(base, 0)) + ' engagés · frais compris' : ''}</div>
       <div style="margin-top:14px">${V.spark(pts, {h: 110, zero: true, color: net < 0 ? K().dn : K().up}) || '<p class="bigsub">Pas encore assez de points pour tracer la courbe.</p>'}</div>
       <div class="seg">${PER.map(([k, l]) => `<button data-period="${k}" aria-pressed="${period === k}">${l}</button>`).join('')}</div></div>
     <div class="kp"><div class="card"><small>Réussite</small><b>${rate == null ? '–' : nf(0).format(rate) + ' %'}</b><small>${closed.length} position${closed.length > 1 ? 's' : ''} clôturée${closed.length > 1 ? 's' : ''}</small></div>
@@ -156,7 +158,7 @@ let anaMode = 'mine';
 const modeSeg = m => `<div class="seg" style="margin:0 0 14px"><button data-amode="mine" aria-pressed="${m === 'mine'}">Mes résultats</button><button data-amode="sim" aria-pressed="${m === 'sim'}">Si j'avais tout pris</button></div>`;
 function viewSim() {
   const sigs = C.alertSignals().filter(x => String(x.ts) >= SIM_START && x.stake > 0), now = Date.now(), t0 = Date.parse(SIM_START);
-  const val = x => x.stake * x.lev * x.move / 100;
+  const val = x => x.stake * x.lev * x.move / 100 - 2 * (x.fee || 0);
   const simEv = sigs.map(x => ({t: x.open ? now : Date.parse(x.exitTs), d: val(x), x}));
   const realEv = perfEvents().filter(e => Date.parse(e.p.openedAt) >= t0);
   const cum = ev => { const r = ev.slice().sort((a, b) => a.t - b.t); let v = 0; const pts = [{x: t0, v: 0}]; for (const e of r) { v += e.d; pts.push({x: Math.max(e.t, t0 + 1), v}); } return pts; };
@@ -222,8 +224,12 @@ async function settingsSheet() {
     <label style="margin-top:0">Apparence</label><div class="opts"><button data-theme="light" aria-pressed="${theme === 'light'}">Clair</button><button data-theme="dark" aria-pressed="${theme === 'dark'}">Sombre · aurore</button></div>
     <div class="row">${st === 'on' ? '<button class="btn ghost" data-push="test">Tester</button><button class="btn red" data-push="off">Couper</button>' : `<button class="btn main" data-push="on" ${st === 'install' || st === 'unsupported' ? 'disabled' : ''}>Activer les notifications</button>`}</div>
     <label>Jeton GitHub (lecture des idées et sauvegarde)</label><input id="f-tok" type="password" autocomplete="off" placeholder="${S.settings.token ? '•••••••• (enregistré)' : 'ghp_…'}">
+    <label>Frais par ordre en € (Revolut : 1,07 ; compté à l'achat et à la vente)</label><input id="f-fee" type="text" inputmode="decimal" value="${esc(String(C.state.settings.feeEur ?? 1.07).replace('.', ','))}">
     <div class="row"><button class="btn ghost" data-x>Fermer</button><button class="btn main" data-ok>Enregistrer</button></div><button class="link" data-classic>Ouvrir l'ancienne version (radar, événements)</button>`, () => {
-    const v = $('#f-tok').value.trim(); if (v) { C.saveSettings({...S.settings, token: v}); toast('Jeton enregistré'); } closeSheet();
+    const v = $('#f-tok').value.trim(), fee = parseFloat($('#f-fee').value.replace(',', '.')), ch = {...S.settings}; let msg = '';
+    if (v) { ch.token = v; msg = 'Jeton enregistré'; }
+    if (isFinite(fee) && fee >= 0 && fee !== C.state.settings.feeEur) { ch.feeEur = fee; msg = 'Frais mis à jour'; }
+    if (msg) { C.saveSettings(ch); toast(msg); render(); } closeSheet();
   });
 }
 
